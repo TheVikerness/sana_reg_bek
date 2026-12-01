@@ -28,5 +28,9 @@ public class HybridAim {
         settledSince = nowSeconds;
     }
 
+    public void invalidateSettling(double nowSeconds) {
+        settledSince = nowSeconds;
+    }
+
     public double getOffset() { return offset; }
 }

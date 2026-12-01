@@ -192,7 +192,8 @@ public class DebugNew extends BekaBaseNew {
     }
 
     private void updateTurret(Pose pose, double headingRate) {
-        if (pressed(GamepadKeys.Button.DPAD_LEFT)) {
+        boolean trackingChanged = pressed(GamepadKeys.Button.DPAD_LEFT);
+        if (trackingChanged) {
             tracking = !tracking;
             if (!tracking) {
                 correctedTarget = null;
@@ -203,6 +204,10 @@ public class DebugNew extends BekaBaseNew {
         boolean left = gamepad1.left_bumper || gamepad2.left_bumper;
         boolean right = gamepad1.right_bumper || gamepad2.right_bumper;
         boolean manual = left != right;
+
+        if (manual || !tracking || manualLastLoop || trackingChanged) {
+            r.turret.invalidateVisionSettling();
+        }
 
         if (manual || !tracking) r.limelight.periodic();
 

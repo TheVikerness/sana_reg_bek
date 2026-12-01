@@ -68,6 +68,11 @@ and offset limit can be tuned through Dashboard.
 
 Missing tags hold learned offset. Manual setYaw/addYaw and turret off do not
 reset it. `resetVisionOffset()`, changing cluster, and initialization reset it.
+TeleOp invalidates the settling interval while manual bumpers are held or
+tracking is off, and again on manual release or a tracking toggle. This preserves
+the learned offset while rejecting images captured before the new aiming command.
+Learning resumes once a new frame was captured after that transition and the
+turret's existing motion estimate is settled.
 `seesTags()` checks freshness and the current alliance cluster when configured;
 it is not an independent live connection check. Camera polling continues during
 manual turret control and with tracking off. Turret settling is modeled, without measured feedback.

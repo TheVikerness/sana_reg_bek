@@ -41,6 +41,41 @@ public class HybridAimTest {
         assertEquals(-25, aim.update(-400, true, true, 0, 3), 0);
     }
 
+    @Test public void invalidatingSettlingPreservesOffsetAndRejectsManualMotionFrame() {
+        HybridAim aim = new HybridAim();
+        assertEquals(1.5, aim.update(10, true, true, 80, 1), 1e-9);
+
+        aim.invalidateSettling(2);
+
+        assertEquals(1.5, aim.getOffset(), 1e-9);
+        // The frame was captured before release, while the manual bias was changing.
+        assertEquals(1.5, aim.update(-7.2, true, true, 80, 2.02), 1e-9);
+    }
+
+    @Test public void releaseRejectsEarlierFramesAndFreshSettledFramesResumeLearning() {
+        HybridAim aim = new HybridAim();
+        assertEquals(1.5, aim.update(10, true, true, 80, 1), 1e-9);
+        aim.invalidateSettling(1.98);
+        aim.invalidateSettling(2);
+
+        // Captured after the last manual loop, but before the release loop.
+        assertEquals(1.5, aim.update(10, true, true, 10, 2.005), 1e-9);
+        // Captured after release, with a settled turret and a genuine residual error.
+        assertEquals(1.8, aim.update(2, true, true, 80, 2.081), 1e-9);
+    }
+
+    @Test public void repeatedInvalidationWaitsForTheLastManualMovement() {
+        HybridAim aim = new HybridAim();
+        assertEquals(1.5, aim.update(10, true, true, 80, 1), 1e-9);
+        aim.invalidateSettling(2);
+        aim.invalidateSettling(2.06);
+
+        assertEquals(1.5, aim.update(10, true, true, 80, 2.081), 1e-9);
+        aim.invalidateSettling(2.1);
+        assertEquals(1.5, aim.update(10, true, true, 80, 2.15), 1e-9);
+        assertEquals(1.8, aim.update(2, true, true, 80, 2.181), 1e-9);
+    }
+
     @Test public void clustersMatchReferenceHiveCoordinates() {
         assertTrue(AprilTagCluster.forTarget(53, 58).contains(34));
         assertTrue(AprilTagCluster.forTarget(53, 81).contains(30));

@@ -188,6 +188,10 @@ public class Turret extends SubsystemBase {
         visionAim.reset(System.nanoTime() * 1e-9);
     }
 
+    public void invalidateVisionSettling() {
+        visionAim.invalidateSettling(System.nanoTime() * 1e-9);
+    }
+
     @Override
     public void periodic() {
         long now = System.nanoTime();
