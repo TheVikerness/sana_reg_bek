@@ -72,6 +72,21 @@ Enabled autonomous routines are **Auto 2 Tips**, **Auto 2 Tips LL**, and
 **wait shoot park**. DebugNew, shooter distance tuning, turret range calibration,
 and Limelight diagnostics have @Disabled in the reviewed source.
 
+**Auto Stable 3 Tips** (`auto_stable3_tips.java` under `bobot/auto/comp`) is a
+SolversLib template using the same lifecycle as Auto 2 Tips. Its ten supplied
+paths start at `(19.5, 7.5, 180 degrees)`. Edit `autoRoutine()` to define the
+command sequence; its current placeholder only idles the mechanisms and does
+not follow a path. The normal loop still updates localization and turret aim.
+All ten path methods return PathSafety-wrapped SolversLib commands. Put
+`path1()`, `path2()`, etc. directly in the routine or a parallel group; do not
+wrap them in another FollowPathCommand. Telemetry reports the last skipped path.
+Limelight is initialized through RobotNew and polled by turret aiming. The routine
+can use `r.limelight.hasDetectedAprilTag()` as a SolversLib ConditionalCommand
+condition and `r.limelight.resetAprilTagDetection()` to begin a new scan. The latch
+is also reset at Start. It means any fresh AprilTag detected since reset, not a
+tag guaranteed visible now. Camera connection, polling, and detection are shown
+in telemetry. Without the optional `limelight` device, pose aiming remains active.
+
 After deploying relevant code, verify initial pose, turret travel and backward
 midpoint convention, shooter2 encoder feedback, camera pipeline/alliance filter,
 feeding, and Stop cleanup on the robot. No installation or hardware check was

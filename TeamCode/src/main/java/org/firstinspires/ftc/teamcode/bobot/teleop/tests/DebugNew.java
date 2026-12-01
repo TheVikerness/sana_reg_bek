@@ -11,6 +11,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
 import org.firstinspires.ftc.teamcode.bobot.util.ShooterDistance;
+import org.firstinspires.ftc.teamcode.bobot.util.TeleOpTargetSelector;
 import org.firstinspires.ftc.teamcode.bobot.RobotNew;
 import org.firstinspires.ftc.teamcode.bobot.subsystem.Turret;
 import org.firstinspires.ftc.teamcode.bobot.util.AprilTagCluster;
@@ -18,10 +19,11 @@ import org.firstinspires.ftc.teamcode.bobot.teleop.BekaBaseNew;
 
 @Disabled
 @Config
-@TeleOp(name = "Alimzhan debug")
+@TeleOp(name = "Alimzhan debug; ")
 public class DebugNew extends BekaBaseNew {
 
     public static double slowMultiplier = 0.6;
+    public static double targetSwitchHysteresisInches = 2.0;
     public static double manualTurretDegreesPerSecond = 120;
     public static double shooterTolerance = 120;
     public static double stopperOpenDelay = 0.15;
@@ -31,6 +33,7 @@ public class DebugNew extends BekaBaseNew {
     private enum Mode { IDLE, INTAKE, OUTTAKE, SHOOT }
 
     private final ElapsedTime feedTimer = new ElapsedTime();
+    private final TeleOpTargetSelector targetSelector = new TeleOpTargetSelector();
     private Mode mode = Mode.IDLE;
     private Pose target;
     private Pose correctedTarget;
@@ -68,6 +71,11 @@ public class DebugNew extends BekaBaseNew {
     }
 
     @Override
+    protected void onDriveUpdate() {
+        updateDrive();
+    }
+
+    @Override
     protected void onUpdate() {
         if (second_driver.wasJustPressed(GamepadKeys.Button.DPAD_UP)) {
             distanceBasedShooting = !distanceBasedShooting;
@@ -94,7 +102,6 @@ public class DebugNew extends BekaBaseNew {
         double velocity = Math.abs(r.shooter.getVel());
 
         updateIntake(velocity);
-        updateDrive();
 
         boolean overloaded = r.intake.getTransferCurrentMilliamps() > 4000.0;
         long now = System.nanoTime();
@@ -153,7 +160,7 @@ public class DebugNew extends BekaBaseNew {
     }
 
     protected Pose selectFieldTarget(Pose pose) {
-        return Turret.selectFieldTarget(pose, false);
+        return targetSelector.select(pose, targetSwitchHysteresisInches);
     }
 
     private void resetTracking() {
@@ -163,6 +170,7 @@ public class DebugNew extends BekaBaseNew {
     }
 
     private void initializeTracking() {
+        targetSelector.reset();
         target = selectFieldTarget(r.drive.getPose());
         correctedTarget = null;
         previousHeading = r.drive.getPose().heading();

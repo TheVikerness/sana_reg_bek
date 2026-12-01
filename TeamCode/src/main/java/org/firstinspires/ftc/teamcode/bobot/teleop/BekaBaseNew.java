@@ -27,6 +27,9 @@ public class BekaBaseNew extends OpMode {
 
     protected void onStart() {}
 
+    /** Queues drive inputs before the follower applies them and refreshes localization. */
+    protected void onDriveUpdate() {}
+
     protected void onUpdate() {}
 
     protected void setShooting(boolean shooting) {
@@ -78,6 +81,7 @@ public class BekaBaseNew extends OpMode {
             r.flower.toggleFlower();
         }
 
+        onDriveUpdate();
         r.drive.periodic();
         onUpdate();
         r.periodicAfterDriveUpdate();

@@ -59,6 +59,9 @@ Measure before attributing a slowdown to a specific subsystem.
 ## Autonomous path safety
 
 `PathSafety` wraps selected FollowPathCommands in **Auto 2 Tips LL**.
+In **Auto Stable 3 Tips**, all ten path helpers return PathSafety-wrapped commands
+and can be used directly in the editable routine. The template still idles until
+a path sequence is added.
 
 | Dashboard setting | Default |
 | --- | ---: |

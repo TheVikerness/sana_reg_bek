@@ -70,9 +70,12 @@ With defaults, the allowed internal angle is 15.5..344.5 degrees.
 | Northwest | (58, 84) |
 | Northeast | (86, 84) |
 
-DebugNew's target selector fixes the southern row and chooses west/east from
-robot X. Red and Blue inherit that selector; alliance changes select vision tag
-IDs, not a different row of physical targets.
+DebugNew's target selector fixes the southern row and initially chooses west/east
+from robot X. Red and Blue then retain that target through a configurable
+hysteresis band around X=72 (default 2 inches): west switches to east above X=74,
+and east switches to west below X=70. Start and pose reset clear the selection.
+The autonomous selector above keeps its existing X/Y=72 split. Alliance changes
+select vision tag IDs, not a different row of physical targets.
 
 ## Range calibration
 

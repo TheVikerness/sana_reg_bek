@@ -43,9 +43,14 @@ processed X, B, A, then Y, giving Y the last selection.
 
 ## Tracking
 
-Tracking starts enabled. The goal is selected from `(58,60)` or `(86,60)` using
-robot X relative to 72 inches. Goal coordinates appear in telemetry; there are
-no `targetX/targetY` Dashboard settings.
+Tracking starts enabled. The initial goal is selected from `(58,60)` or `(86,60)`
+using robot X relative to 72 inches. Subsequent selection uses
+`DebugNew.targetSwitchHysteresisInches` (default 2 inches): the west goal stays
+selected until X exceeds 74, and the east goal stays selected until X drops below
+70. This prevents position noise around the midpoint from repeatedly clearing
+aim corrections. Start and pose reset choose the initial goal again. A zero,
+negative, or nonfinite width restores the original X=72 split.
+Goal coordinates appear in telemetry; there are no `targetX/targetY` Dashboard settings.
 Red and Blue use the same goal selector while filtering different tag groups.
 
 Bumpers rotate at 120 degrees/second with each step limited to 0.1 seconds of
@@ -74,8 +79,11 @@ continuously gate on speed, aiming, or turret settling.
 
 ## Loop and cleanup
 
-BekaBaseNew clears manual bulk caches, reads buttons, updates drive once, runs
-controls, then updates intake, shooter, turret, and RGB. Limelight results are
+BekaBaseNew clears manual bulk caches, reads buttons, queues the current driving
+input, updates drive once, runs the remaining controls, then updates intake,
+shooter, turret, and RGB. Joystick changes and the held left-trigger stop reach
+the follower in that same loop; aiming uses the newly updated pose.
+Limelight results are
 refreshed inside `Turret.face()` during tracking, and by DebugNew when tracking
 is off or manual bumpers are held. DebugNew publishes telemetry every 100 ms;
 sensor reads still use their 100 ms caches. Standby is cleared at Start, rather
